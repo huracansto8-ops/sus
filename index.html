@@ -22,7 +22,7 @@
     if(!meta.legacy)throw new Error("Missing compatibility game pack");
     meta=meta.legacy;
   }
-  const response=await fetch("/game-packs/"+meta.file);
+  const response=await fetch("game-packs/"+meta.file);
   if(!response.ok)throw new Error("Game pack unavailable");
   const bytes=new Uint8Array(await response.arrayBuffer());
   if(bytes.length!==meta.bytes||bytes.length<36||
@@ -70,9 +70,12 @@ async function startPackedGame(config){
     // A fresh parser reproduces the original startup, including the support
     // dialog, deferred H2H modules, native keyboard and GameMaker load hook.
     // No iframe, changed origin, synthetic load event or unsafe eval.
+    const baseDir=location.pathname.replace(/[^/]*$/,"");
+    const fixedMarkup=markup.replace("<head>",`<head><base href="${baseDir}">`);
     document.open();
-    document.write(markup);
+    document.write(fixedMarkup);
     document.close();
+
   }catch(error){
     for(const url of urls.values())URL.revokeObjectURL(url);
     console.error("[RBC27 game packs]",error);
