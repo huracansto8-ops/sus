@@ -73,7 +73,13 @@ async function startPackedGame(config){
     const baseDir = location.pathname.replace(/[^/]*$/, "");
     const fixedMarkup = markup
       .replace(/<head[^>]*>/i, match => `${match}<base href="${baseDir}">`)
-      .replace(/(src|href)=(["'])\/(?!\/)/gi, `$1=$2${baseDir}`);
+      .replace(/(src|href)=(["'])\/(?!\/)/gi, `$1=$2${baseDir}`)
+      .replace(/url\(\s*(["']?)\/(?!\/)/gi, `url($1${baseDir}`);
+
+    document.open();
+    document.write(fixedMarkup);
+    document.close();
+
 
 
   }catch(error){
