@@ -70,11 +70,11 @@ async function startPackedGame(config){
     // A fresh parser reproduces the original startup, including the support
     // dialog, deferred H2H modules, native keyboard and GameMaker load hook.
     // No iframe, changed origin, synthetic load event or unsafe eval.
-    const baseDir=location.pathname.replace(/[^/]*$/,"");
-    const fixedMarkup=markup.replace("<head>",`<head><base href="${baseDir}">`);
-    document.open();
-    document.write(fixedMarkup);
-    document.close();
+    const baseDir = location.pathname.replace(/[^/]*$/, "");
+    const fixedMarkup = markup
+      .replace(/<head[^>]*>/i, match => `${match}<base href="${baseDir}">`)
+      .replace(/(src|href)=(["'])\/(?!\/)/gi, `$1=$2${baseDir}`);
+
 
   }catch(error){
     for(const url of urls.values())URL.revokeObjectURL(url);
